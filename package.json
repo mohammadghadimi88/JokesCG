@@ -1,0 +1,12 @@
+{
+  "name": "jest-comedy-platform",
+  "version": "1.0.0",
+  "description": "JEST comedy marketplace backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

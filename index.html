@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JEST — Comedy without limits</title>
+  <style>
+    :root{
+      --bg:#f7f7f5;--surface:#fff;--surface2:#f0f0ed;--text:#171717;
+      --muted:#737373;--line:#deded9;--accent:#171717;--accentText:#fff;
+      --danger:#b42318;--success:#087443;--shadow:0 10px 35px rgba(0,0,0,.06);
+    }
+    [data-theme="dark"]{
+      --bg:#101010;--surface:#171717;--surface2:#222;--text:#f5f5f5;
+      --muted:#a5a5a5;--line:#303030;--accent:#f5f5f5;--accentText:#111;
+      --shadow:0 10px 35px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1120px;margin:auto;min-height:100vh}
+    header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);z-index:5}
+    .brand{font-weight:900;letter-spacing:-1px;font-size:24px}
+    nav{display:flex;gap:6px}
+    nav button,.ghost{border:0;background:transparent;color:var(--text);padding:9px 13px;border-radius:10px}
+    nav button:hover,.ghost:hover{background:var(--surface2)}
+    .layout{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:20px;padding:20px}
+    aside{position:sticky;top:84px;height:max-content}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .side{padding:12px}
+    .side button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:12px;border-radius:11px;margin-bottom:2px}
+    .side button:hover,.side button.active{background:var(--surface2)}
+    main{min-width:0}
+    .composer{padding:18px;margin-bottom:15px}
+    textarea,input{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:12px;outline:none}
+    textarea{min-height:100px;resize:vertical}
+    textarea:focus,input:focus{border-color:var(--text)}
+    .row{display:flex;gap:9px;align-items:center}
+    .between{justify-content:space-between}
+    .btn{border:0;border-radius:11px;background:var(--accent);color:var(--accentText);padding:10px 15px;font-weight:700}
+    .btn.secondary{background:var(--surface2);color:var(--text)}
+    .btn.danger{background:var(--danger);color:white}
+    .muted{color:var(--muted);font-size:13px}
+    .post{padding:18px;margin-bottom:12px}
+    .posthead{display:flex;justify-content:space-between;gap:12px}
+    .author{font-weight:800}
+    .handle,.time{color:var(--muted);font-size:13px}
+    .posttext{font-size:16px;line-height:1.6;white-space:pre-wrap;margin:13px 0}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .actions button{border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 10px;border-radius:9px}
+    .actions button:hover{background:var(--surface2)}
+    .buy{font-weight:800}
+    .hero{padding:24px;margin-bottom:15px}
+    .hero h1{font-size:36px;letter-spacing:-1.8px;margin:0 0 8px}
+    .profile{padding:22px;margin-bottom:15px}
+    .avatar{width:58px;height:58px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:20px}
+    .stat{padding:12px 0;border-top:1px solid var(--line)}
+    .wallet{padding:18px}
+    .balance{font-size:30px;font-weight:900;letter-spacing:-1px;margin:5px 0 15px}
+    .notice{padding:12px;border-radius:12px;background:var(--surface2);font-size:13px;line-height:1.5}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+    .modal.open{display:flex}
+    .modalbox{width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+    .modalbox h2{margin-top:0}
+    .field{margin:11px 0}
+    .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+    .close{float:right;border:0;background:transparent;color:var(--muted);font-size:22px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:11px;display:none;z-index:30}
+    .toast.show{display:block}
+    .empty{padding:35px;text-align:center;color:var(--muted)}
+    .hidden{display:none!important}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.left,.right{display:none}}
+    @media(max-width:600px){header{padding:0 12px}.layout{padding:12px}.hero h1{font-size:30px}.post,.composer,.profile{padding:15px}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">JEST</div>
+    <nav>
+      <button onclick="showPage('feed')">Wall</button>
+      <button onclick="showPage('explore')">Explore</button>
+      <button onclick="openProfile()">Profile</button>
+    </nav>
+    <div id="authButtons" class="row">
+      <button class="ghost" onclick="openAuth('login')">Log in</button>
+      <button class="btn" onclick="openAuth('register')">Join</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left">
+      <div class="card side">
+        <button id="navFeed" class="active" onclick="showPage('feed')">⌂ Wall</button>
+        <button id="navExplore" onclick="showPage('explore')">⌕ Explore</button>
+        <button id="navProfile" onclick="openProfile()">◯ Profile</button>
+        <button onclick="openWallet()">◇ Wallet</button>
+        <button onclick="openTheme()">☼ Theme</button>
+      </div>
+    </aside>
+
+    <main>
+      <section id="feedPage">
+        <div class="hero card">
+          <h1>Comedy has value.</h1>
+          <div class="muted">Share a joke. Discover great jokes. Pay $1 to use one in your own stand-up or elsewhere.</div>
+        </div>
+        <div id="composer" class="card composer hidden">
+          <textarea id="postText" maxlength="10000" placeholder="Write something funny..."></textarea>
+          <div class="row between" style="margin-top:10px">
+            <span class="muted">$1 publishing fee</span>
+            <button class="btn" onclick="publishPost()">Publish</button>
+          </div>
+        </div>
+        <div id="feed"></div>
+      </section>
+
+      <section id="explorePage" class="hidden">
+        <div class="hero card">
+          <h1>Explore</h1>
+          <div class="muted">The jokes people are discovering and enjoying.</div>
+        </div>
+        <div id="explore"></div>
+      </section>
+
+      <section id="profilePage" class="hidden">
+        <div id="profile"></div>
+      </section>
+    </main>
+
+    <aside class="right">
+      <div class="card wallet" id="walletCard">
+        <div class="muted">Your wallet</div>
+        <div class="balance" id="balance">$0.00</div>
+        <button class="btn" style="width:100%" onclick="openWallet()">Manage wallet</button>
+      </div>
+      <div class="card notice" style="margin-top:12px">
+        <b>How it works</b><br><br>
+        Membership: $10<br>
+        Minimum wallet top-up: $10<br>
+        Publish: $1<br>
+        Use a joke: $1<br>
+        Creator receives 50% of each use.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modalbox" id="modalContent"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const API = "/api";
+let token = localStorage.getItem("jest_token") || "";
+let me = null;
+let currentProfileId = null;
+
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+async function api(path, options={}){
+  const headers = {"Content-Type":"application/json",...(options.headers||{})};
+  if(token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(API+path,{...options,headers});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+
+function toast(msg){
+  $("toast").textContent=msg;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),2800);
+}
+
+function openModal(html){
+  $("modalContent").innerHTML=html;
+  $("modal").classList.add("open");
+}
+function closeModal(){$("modal").classList.remove("open")}
+
+function openAuth(mode="login"){
+  openModal(`
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>${mode==="login"?"Welcome back":"Join JEST"}</h2>
+    ${mode==="register"?`
+      <div class="field"><label>Name</label><input id="aName" placeholder="Your name"></div>
+      <div class="field"><label>Handle</label><input id="aHandle" placeholder="comedian"></div>
+    `:""}
+    <div class="field"><label>Email</label><input id="aEmail" type="email"></div>
+    <div class="field"><label>Password</label><input id="aPassword" type="password" placeholder="At least 8 characters"></div>
+    <button class="btn" style="width:100%" onclick="${mode==="login"?"login()":"register()"}">${mode==="login"?"Log in":"Create account"}</button>
+    <p class="muted" style="margin-top:15px">${mode==="register"?"Membership is $10. You can add wallet funds later from $10.":"Need an account? <button class='ghost' onclick=\"openAuth('register')\">Join</button>"}</p>
+  `);
+}
+
+async function register(){
+  try{
+    const d=await api("/auth/register",{method:"POST",body:JSON.stringify({
+      name:$("aName").value,handle:$("aHandle").value,email:$("aEmail").value,password:$("aPassword").value
+    })});
+    openPayment(d.membershipPayment,"membership");
+  }catch(e){toast(e.message)}
+}
+
+async function login(){
+  try{
+    const d=await api("/auth/login",{method:"POST",body:JSON.stringify({
+      login:$("aEmail").value,password:$("aPassword").value
+    })});
+    token=d.token;localStorage.setItem("jest_token",token);me=d.user;closeModal();await refresh();toast("Welcome back.");
+  }catch(e){toast(e.message)}
+}
+
+async function refresh(){
+  if(!token){renderLoggedOut();return}
+  try{
+    const d=await api("/me");me=d.user;updateUI(d);await loadFeed();await loadExplore();
+  }catch(e){
+    token="";localStorage.removeItem("jest_token");me=null;renderLoggedOut();
+  }
+}
+
+function renderLoggedOut(){
+  $("authButtons").innerHTML=`<button class="ghost" onclick="openAuth('login')">Log in</button><button class="btn" onclick="openAuth('register')">Join</button>`;
+  $("composer").classList.add("hidden");$("balance").textContent="$0.00";
+}
+
+function updateUI(d){
+  $("authButtons").innerHTML=`<span class="muted" style="margin-right:5px">@${esc(me.handle.replace("@",""))}</span><button class="ghost" onclick="logout()">Log out</button>`;
+  $("composer").classList.remove("hidden");
+  $("balance").textContent="$"+Number(d.wallet.balance||0).toFixed(2);
+}
+
+async function logout(){
+  try{await api("/auth/logout",{method:"POST"})}catch{}
+  token="";me=null;localStorage.removeItem("jest_token");renderLoggedOut();showPage("feed");toast("Logged out.");
+}
+
+function showPage(page){
+  ["feed","explore","profile"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==page));
+  ["navFeed","navExplore","navProfile"].forEach(x=>$(x).classList.remove("active"));
+  if(page==="feed")$("navFeed").classList.add("active");
+  if(page==="explore")$("navExplore").classList.add("active");
+  if(page==="profile")$("navProfile").classList.add("active");
+  if(page==="feed")loadFeed();
+  if(page==="explore")loadExplore();
+}
+
+async function loadFeed(){
+  try{
+    const d=await api("/feed");
+    $("feed").innerHTML=d.posts.length?d.posts.map(postHTML).join(""):`<div class="card empty">No jokes yet.</div>`;
+  }catch(e){$("feed").innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
+}
+
+async function loadExplore(){
+  try{
+    const d=await api("/explore");
+    $("explore").innerHTML=d.posts.length?d.posts.map(postHTML).join(""):`<div class="card empty">Nothing here yet.</div>`;
+  }catch(e){$("explore").innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
+}
+
+function postHTML(p){
+  return `
+  <article class="card post">
+    <div class="posthead">
+      <div>
+        <span class="author">${esc(p.author?.name||"Unknown")}</span>
+        <span class="handle">${esc(p.author?.handle||"")}</span>
+      </div>
+      <span class="time">${new Date(p.createdAt).toLocaleDateString()}</span>
+    </div>
+    <div class="posttext">${esc(p.text)}</div>
+    <div class="actions">
+      <button onclick="likePost('${p.id}')">♡ ${p.likes}</button>
+      <button onclick="sharePost('${p.id}')">↗ ${p.shares}</button>
+      <button onclick="showBuyers('${p.id}')">👤 ${p.buyers} users</button>
+      ${p.purchasedByMe?`<button class="buy" disabled>✓ Purchased</button>`:
+      p.author?.id===me?.id?``:`<button class="buy" onclick="buyPost('${p.id}')">$1 · Use this joke</button>`}
+      <button onclick="openUser('${p.author?.id}')">Profile</button>
+    </div>
+  </article>`;
+}
+
+async function publishPost(){
+  if(!me)return openAuth("login");
+  try{
+    const d=await api("/posts",{method:"POST",body:JSON.stringify({text:$("postText").value})});
+    $("postText").value="";$("balance").textContent="$"+Number(d.wallet.balance).toFixed(2);await loadFeed();toast("Published.");
+  }catch(e){toast(e.message)}
+}
+
+async function likePost(id){
+  if(!me)return openAuth("login");
+  try{await api("/posts/"+id+"/like",{method:"POST"});await loadFeed();await loadExplore()}catch(e){toast(e.message)}
+}
+
+async function sharePost(id){
+  if(!me)return openAuth("login");
+  try{
+    const d=await api("/posts/"+id+"/share",{method:"POST"});
+    if(navigator.clipboard) await navigator.clipboard.writeText(location.origin+"/?post="+id);
+    toast("Link copied.");await loadFeed();await loadExplore();
+  }catch(e){toast(e.message)}
+}
+
+async function buyPost(id){
+  if(!me)return openAuth("login");
+  if(!confirm("Use $1 from your wallet to purchase the right to use this joke?"))return;
+  try{
+    const d=await api("/posts/"+id+"/buy",{method:"POST"});
+    $("balance").textContent="$"+Number(d.wallet.balance).toFixed(2);
+    await loadFeed();await loadExplore();toast("Purchased. You can use this joke.");
+  }catch(e){toast(e.message)}
+}
+
+async function showBuyers(id){
+  try{
+    const d=await api("/posts/"+id+"/buyers");
+    openModal(`
+      <button class="close" onclick="closeModal()">×</button>
+      <h2>Users who purchased this joke</h2>
+      ${d.buyers.length?d.buyers.map(u=>`<div class="row between stat"><span><b>${esc(u.name)}</b> <span class="muted">${esc(u.handle)}</span></span><button class="ghost" onclick="closeModal();openUser('${u.id}')">View</button></div>`).join(""):`<div class="empty">No purchases yet.</div>`}
+    `);
+  }catch(e){toast(e.message)}
+}
+
+async function openUser(id){
+  if(!id)return;
+  currentProfileId=id;showPage("profile");
+  try{
+    const d=await api("/users/"+id);
+    $("profile").innerHTML=`
+      <div class="card profile">
+        <div class="row between">
+          <div class="row">
+            <div class="avatar">${esc((d.user.name||"?").slice(0,1).toUpperCase())}</div>
+            <div style="margin-left:12px"><h2 style="margin:0">${esc(d.user.name)}</h2><div class="muted">${esc(d.user.handle)}</div></div>
+          </div>
+          ${me&&me.id!==d.user.id?`<button class="btn secondary" onclick="toggleFollow('${d.user.id}')">${d.followedByViewer?"Following":"Follow"}</button>`:""}
+        </div>
+        <p>${esc(d.user.bio||"")}</p>
+        <div class="row"><span class="muted">${d.followers} followers</span><span class="muted">${d.following} following</span></div>
+      </div>
+      ${d.posts.map(postHTML).join("")||`<div class="card empty">No posts.</div>`}
+    `;
+  }catch(e){$("profile").innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
+}
+
+function openProfile(){
+  if(!me)return openAuth("login");
+  openUser(me.id);
+}
+
+async function toggleFollow(id){
+  try{await api("/users/"+id+"/follow",{method:"POST"});openUser(id)}catch(e){toast(e.message)}
+}
+
+async function openWallet(){
+  if(!me)return openAuth("login");
+  try{
+    const d=await api("/wallet");
+    openModal(`
+      <button class="close" onclick="closeModal()">×</button>
+      <h2>Wallet</h2>
+      <div class="balance">$${Number(d.balance).toFixed(2)}</div>
+      <div class="notice">Top-ups are sent as USDT on BSC to the receiving address below. Your balance is credited only after manual confirmation.</div>
+      <div class="field"><label>Receiving address</label><input readonly value="0xafa01fC139C8D83BB023B19B6E50D780C13af322" onclick="this.select()"></div>
+      <div class="field"><label>Top-up amount (minimum $10)</label><input id="topAmount" type="number" min="10" step="1" value="10"></div>
+      <button class="btn" style="width:100%" onclick="createTopup()">Create top-up request</button>
+      <div class="field" style="margin-top:18px"><label>Already paid? Submit your BSC transaction hash</label><input id="txPaymentId" placeholder="Payment request ID"></div>
+      <div class="field"><input id="txHash" placeholder="0x... transaction hash"></div>
+      <button class="btn secondary" style="width:100%" onclick="submitTx()">Submit for review</button>
+    `);
+  }catch(e){toast(e.message)}
+}
+
+async function createTopup(){
+  try{
+    const d=await api("/wallet/topup-intent",{method:"POST",body:JSON.stringify({amount:Number($("topAmount").value)})});
+    openPayment(d.payment,"topup");
+  }catch(e){toast(e.message)}
+}
+
+function openPayment(payment,kind){
+  openModal(`
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>${kind==="membership"?"Complete membership":"Top up wallet"}</h2>
+    <div class="notice">
+      Send exactly <b>$${Number(payment.amount).toFixed(2)} USDT</b> on <b>${payment.chain}</b> to:
+      <br><br><b style="word-break:break-all">${esc(payment.receiveAddress)}</b>
+      <br><br>After sending, return to your wallet and submit the transaction hash. Your payment will remain <b>Pending</b> until manually confirmed.
+    </div>
+    <div class="field"><label>Payment request ID</label><input id="newPaymentId" readonly value="${esc(payment.id)}"></div>
+    <div class="field"><label>BSC transaction hash</label><input id="newTxHash" placeholder="0x..."></div>
+    <button class="btn" style="width:100%" onclick="submitTx('${esc(payment.id)}')">Submit transaction</button>
+  `);
+}
+
+async function submitTx(paymentId){
+  try{
+    const idv=paymentId||$("txPaymentId")?.value;
+    const hash=$("newTxHash")?.value||$("txHash")?.value;
+    await api("/wallet/submit-tx",{method:"POST",body:JSON.stringify({paymentId:idv,txHash:hash})});
+    closeModal();toast("Payment submitted. Waiting for confirmation.");
+  }catch(e){toast(e.message)}
+}
+
+function openTheme(){
+  const current=document.documentElement.getAttribute("data-theme")||"light";
+  openModal(`
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>Appearance</h2>
+    <div class="row">
+      <button class="btn ${current==="light"?"":"secondary"}" onclick="setTheme('light');closeModal()">☀ Light</button>
+      <button class="btn ${current==="dark"?"":"secondary"}" onclick="setTheme('dark');closeModal()">☾ Dark</button>
+    </div>
+  `);
+}
+
+function setTheme(theme){
+  document.documentElement.setAttribute("data-theme",theme);
+  localStorage.setItem("jest_theme",theme);
+}
+
+const savedTheme=localStorage.getItem("jest_theme")||"light";
+setTheme(savedTheme);
+
+refresh();
+</script>
+</body>
+</html>
